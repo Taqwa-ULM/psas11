@@ -1013,6 +1013,823 @@
             }
         }
 
+        function isCloudConfigured() {
+            return Boolean(DEFAULT_SCRIPT_URL && DEFAULT_SCRIPT_URL.startsWith("https://script.google.com/"));
+        }
+
+        function openScriptConfigModal() {
+            document.getElementById('inputScriptUrl').value = DEFAULT_SCRIPT_URL;
+            document.getElementById('scriptConfigModal').classList.remove('hidden');
+        }
+
+        function closeScriptConfigModal() {
+            document.getElementById('scriptConfigModal').classList.add('hidden');
+        }
+
+        function saveScriptConfigUrl() {
+            const val = document.getElementById('inputScriptUrl').value.trim();
+            DEFAULT_SCRIPT_URL = val || HARDCODED_SCRIPT_URL;
+            try {
+                localStorage.setItem(SCRIPT_URL_STORAGE_KEY, DEFAULT_SCRIPT_URL);
+            } catch (e) { /* abaikan */ }
+            closeScriptConfigModal();
+            showCustomModal('Konfigurasi Tersimpan', 'URL Google Apps Script berhasil diperbarui.', 'success');
+        }
+
+        // Helper konversi link Google Drive agar tampil langsung sebagai gambar
+        function getDirectImageUrl(url) {
+            if (!url) return '';
+            if (url.startsWith('data:image')) return url;
+            const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://lh3.googleusercontent.com/d/${match[1]}`;
+            }
+            return url;
+        }
+
+        // Helper kompres foto dari HP/kamera agar ringan saat disimpan & dikirim ke Sheet
+        function compressImageToBase64(file, maxWidth = 1024, quality = 0.72) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(e.target.result);
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /* =====================================================================
+           2. METADATA MATERI & DATABASE 30 SOAL MATEMATIKA TINGKAT LANJUT XI
+           ===================================================================== */
+        const BAB_META = {
+            1: { name: "Bab 1: Bilangan Kompleks", range: "No. 1 – 10", total: 10 },
+            2: { name: "Bab 2: Polinomial", range: "No. 11 – 20", total: 10 },
+            3: { name: "Bab 3: Matriks", range: "No. 21 – 30", total: 10 }
+        };
+
+        const QUIZ_QUESTIONS = [
+            // ==================== BAB 1: BILANGAN KOMPLEKS (No. 1 - 10) ====================
+            {
+                no: 1,
+                bab: "Bab 1: Bilangan Kompleks",
+                subMateri: "Operasi Penjumlahan & Pengurangan",
+                babId: 1,
+                level: "L2 (C3)",
+                indikator: "Disajikan dua bilangan kompleks dalam bentuk kartesius, peserta didik dapat menentukan hasil penjumlahan dan pengurangannya.",
+                text: "Diketahui \\(z_1 = 3 + 5i\\) dan \\(z_2 = 7 - 2i\\). Hasil penjumlahan \\((z_1 + z_2)\\) dan pengurangan \\((z_1 - z_2)\\) berturut-turut adalah …",
+                options: {
+                    A: "\\(10 + 3i\\) dan \\(-4 + 7i\\)",
+                    B: "\\(10 + 3i\\) dan \\(4 - 7i\\)",
+                    C: "\\(10 - 3i\\) dan \\(-4 + 7i\\)",
+                    D: "\\(4 + 3i\\) dan \\(10 + 7i\\)",
+                    E: "\\(10 + 7i\\) dan \\(-4 + 3i\\)"
+                },
+                correct: "A",
+                explanation: "• Penjumlahan: \\(z_1 + z_2 = (3 + 7) + (5 - 2)i = \\mathbf{10 + 3i}\\)<br>• Pengurangan: \\(z_1 - z_2 = (3 - 7) + (5 - (-2))i = \\mathbf{-4 + 7i}\\)."
+            },
+            {
+                no: 2,
+                bab: "Bab 1: Bilangan Kompleks",
+                subMateri: "Operasi Perkalian",
+                babId: 1,
+                level: "L2 (C3)",
+                indikator: "Disajikan dua bilangan kompleks, peserta didik dapat menentukan hasil perkalian keduanya.",
+                text: "Hasil perkalian dari dua bilangan kompleks \\(z_1 = 4 + 3i\\) dan \\(z_2 = 2 - 5i\\) adalah …",
+                options: {
+                    A: "\\(8 - 15i\\)",
+                    B: "\\(23 - 14i\\)",
+                    C: "\\(23 + 14i\\)",
+                    D: "\\(-7 - 14i\\)",
+                    E: "\\(7 - 14i\\)"
+                },
+                correct: "B",
+                explanation: "\\((4 + 3i)(2 - 5i) = 8 - 20i + 6i - 15i^2\\).<br>Ingat bahwa \\(i^2 = -1\\), sehingga \\(8 - 14i - 15(-1) = 8 + 15 - 14i = \\mathbf{23 - 14i}\\)."
+            },
+            {
+                no: 3,
+                bab: "Bab 1: Bilangan Kompleks",
+                subMateri: "Operasi Pembagian",
+                babId: 1,
+                level: "L2 (C3)",
+                indikator: "Disajikan pembagian dua bilangan kompleks, peserta didik dapat menyederhanakannya ke dalam bentuk baku a + bi.",
+                text: "Bentuk sederhana dari pembagian bilangan kompleks \\(\\dfrac{5 + 3i}{2 - i}\\) dalam bentuk baku \\(a + bi\\) adalah …",
+                options: {
+                    A: "\\(\\dfrac{7}{5} + \\dfrac{11}{5}i\\)",
+                    B: "\\(\\dfrac{13}{5} + \\dfrac{11}{5}i\\)",
+                    C: "\\(1 + 11i\\)",
+                    D: "\\(\\dfrac{7}{5} - \\dfrac{11}{5}i\\)",
+                    E: "\\(\\dfrac{13}{5} - \\dfrac{11}{5}i\\)"
+                },
+                correct: "A",
+                explanation: "Kalikan pembilang dan penyebut dengan konjugat penyebut \\((2 + i)\\):<br>\\(\\dfrac{(5 + 3i)(2 + i)}{(2 - i)(2 + i)} = \\dfrac{10 + 5i + 6i + 3i^2}{4 - i^2} = \\dfrac{10 - 3 + 11i}{4 + 1} = \\mathbf{\\dfrac{7}{5} + \\dfrac{11}{5}i}\\)."
+            },
+            {
+                no: 4,
+                bab: "Bab 1: Bilangan Kompleks",
+                subMateri: "Bagian Real dan Imajiner",
+                babId: 1,
+                level: "L2 (C3)",
+                indikator: "Disajikan hasil pembagian dua bilangan kompleks, peserta didik dapat menentukan bagian real Re(z) dan bagian imajiner Im(z).",
+                text: "Diketahui \\(z = \\dfrac{3 + 4i}{1 - 2i}\\). Bagian real \\(\\text{Re}(z)\\) dan bagian imajiner \\(\\text{Im}(z)\\) dari bilangan kompleks \\(z\\) berturut-turut adalah …",
+                options: {
+                    A: "\\(\\text{Re}(z) = -1, \\; \\text{Im}(z) = 2\\)",
+                    B: "\\(\\text{Re}(z) = -1, \\; \\text{Im}(z) = -2\\)",
+                    C: "\\(\\text{Re}(z) = -2, \\; \\text{Im}(z) = 1\\)",
+                    D: "\\(\\text{Re}(z) = 1, \\; \\text{Im}(z) = -2\\)",
+                    E: "\\(\\text{Re}(z) = 2, \\; \\text{Im}(z) = -1\\)"
+                },
+                correct: "A",
+                explanation: "\\(z = \\dfrac{(3 + 4i)(1 + 2i)}{(1 - 2i)(1 + 2i)} = \\dfrac{3 + 6i + 4i + 8i^2}{1 + 4} = \\dfrac{-5 + 10i}{5} = -1 + 2i\\).<br>Jadi <b>\\(\\text{Re}(z) = -1\\)</b> dan <b>\\(\\text{Im}(z) = 2\\)</b>."
+            },
+            {
+                no: 5,
+                bab: "Bab 1: Bilangan Kompleks",
+                subMateri: "Konjugat Bilangan Kompleks",
+                babId: 1,
+                level: "L1 (C2)",
+                indikator: "Disajikan sebuah bilangan kompleks, peserta didik dapat menentukan konjugat dari bilangan tersebut.",
+                text: "Jika \\(z = -1 + \\sqrt{3}i\\), maka konjugat dari \\(z\\), yaitu \\(\\overline{z}\\), bernilai …",
+                options: {
+                    A: "\\(1 + \\sqrt{3}i\\)",
+                    B: "\\(-1 - \\sqrt{3}i\\)",
+                    C: "\\(\\sqrt{3} - i\\)",
+                    D: "\\(1 - \\sqrt{3}i\\)",
+                    E: "\\(-1 + \\sqrt{3}\\)"
+                },
+                correct: "B",
+                explanation: "Konjugat dari \\(z = a + bi\\) adalah \\(\\overline{z} = a - bi\\) (ubah tanda pada bagian imajinernya saja).<br>Jadi \\(\\overline{z} = \\mathbf{-1 - \\sqrt{3}i}\\)."
+            },
+            {
+                no: 6,
+                bab: "Bab 1: Bilangan Kompleks",
+                subMateri: "Modulus Bilangan Kompleks",
+                babId: 1,
+                level: "L2 (C3)",
+                indikator: "Disajikan sebuah bilangan kompleks, peserta didik dapat menghitung nilai modulus |z| dari bilangan tersebut.",
+                text: "Modulus dari bilangan kompleks \\(z = 3 - 4i\\) adalah …",
+                options: {
+                    A: "\\(3\\)",
+                    B: "\\(5\\)",
+                    C: "\\(25\\)",
+                    D: "\\(4\\)",
+                    E: "\\(7\\)"
+                },
+                correct: "B",
+                explanation: "\\(|z| = \\sqrt{a^2 + b^2} = \\sqrt{3^2 + (-4)^2} = \\sqrt{9 + 16} = \\sqrt{25} = \\mathbf{5}\\)."
+            },
+            {
+                no: 7,
+                bab: "Bab 1: Bilangan Kompleks",
+                subMateri: "Sifat Modulus dan Konjugat",
+                babId: 1,
+                level: "L2 (C3)",
+                indikator: "Disajikan sebuah bilangan kompleks, peserta didik dapat menentukan nilai |z|² menggunakan hubungan z · z̄ = |z|².",
+                text: "Diketahui \\(z = 3 - 4i\\). Dengan menggunakan hubungan \\(z \\cdot \\overline{z} = |z|^2\\), nilai dari \\(|z|^2\\) adalah …",
+                options: {
+                    A: "\\(5\\)",
+                    B: "\\(7\\)",
+                    C: "\\(12\\)",
+                    D: "\\(49\\)",
+                    E: "\\(25\\)"
+                },
+                correct: "E",
+                explanation: "\\(z \\cdot \\overline{z} = (3 - 4i)(3 + 4i) = 3^2 - (4i)^2 = 9 - 16(-1) = 9 + 16 = \\mathbf{25}\\)."
+            },
+            {
+                no: 8,
+                bab: "Bab 1: Bilangan Kompleks",
+                subMateri: "Operasi Campuran & Konjugat",
+                babId: 1,
+                level: "L2 (C3)",
+                indikator: "Disajikan dua bilangan kompleks, peserta didik dapat menentukan hasil operasi campuran yang melibatkan konjugat.",
+                text: "Diketahui \\(z = 2 + 3i\\) dan \\(w = 1 - 2i\\). Hasil dari operasi campuran \\((z \\cdot \\overline{w} + \\overline{z} \\cdot w)\\) adalah …",
+                options: {
+                    A: "\\(-8\\)",
+                    B: "\\(-4\\)",
+                    C: "\\(0\\)",
+                    D: "\\(8\\)",
+                    E: "\\(4\\)"
+                },
+                correct: "A",
+                explanation: "\\(\\overline{w} = 1 + 2i\\) dan \\(\\overline{z} = 2 - 3i\\).<br>• \\(z \\cdot \\overline{w} = (2 + 3i)(1 + 2i) = 2 + 4i + 3i - 6 = -4 + 7i\\)<br>• \\(\\overline{z} \\cdot w = (2 - 3i)(1 - 2i) = 2 - 4i - 3i - 6 = -4 - 7i\\)<br>Jumlahkan keduanya: \\((-4 + 7i) + (-4 - 7i) = \\mathbf{-8}\\)."
+            },
+            {
+                no: 9,
+                bab: "Bab 1: Bilangan Kompleks",
+                subMateri: "Modulus & Argumen Utama",
+                babId: 1,
+                level: "L3 (C4)",
+                indikator: "Disajikan konjugat suatu bilangan kompleks, peserta didik dapat menentukan modulus dan argumen utama dari bilangan kompleks z.",
+                text: "Diketahui \\(\\overline{z} = -1 + \\sqrt{3}i\\). Modulus dan argumen utama \\((\\theta)\\) dari \\(z\\) berturut-turut adalah …",
+                options: {
+                    A: "\\(|z| = 2\\) dan \\(\\theta = 60^\\circ\\)",
+                    B: "\\(|z| = 2\\) dan \\(\\theta = 120^\\circ\\)",
+                    C: "\\(|z| = 2\\) dan \\(\\theta = 210^\\circ\\)",
+                    D: "\\(|z| = 4\\) dan \\(\\theta = 120^\\circ\\)",
+                    E: "\\(|z| = 2\\) dan \\(\\theta = 240^\\circ\\)"
+                },
+                correct: "E",
+                explanation: "Karena \\(\\overline{z} = -1 + \\sqrt{3}i\\), maka \\(z = -1 - \\sqrt{3}i\\) (berada di <b>Kuadran III</b>).<br>• \\(|z| = \\sqrt{(-1)^2 + (-\\sqrt{3})^2} = \\sqrt{1 + 3} = \\mathbf{2}\\).<br>• \\(\\tan \\alpha = \\left|\\dfrac{-\\sqrt{3}}{-1}\\right| = \\sqrt{3} \\Rightarrow \\alpha = 60^\\circ\\).<br>Di Kuadran III: \\(\\theta = 180^\\circ + 60^\\circ = \\mathbf{240^\\circ}\\)."
+            },
+            {
+                no: 10,
+                bab: "Bab 1: Bilangan Kompleks",
+                subMateri: "Modulus & Argumen Utama",
+                babId: 1,
+                level: "L2 (C3)",
+                indikator: "Disajikan sebuah bilangan kompleks di kuadran III, peserta didik dapat menentukan modulus dan argumen utamanya.",
+                text: "Modulus dan argumen utama dari bilangan kompleks \\(z = -\\sqrt{3} - i\\) yang berada di kuadran III adalah …",
+                options: {
+                    A: "\\(|z| = 2\\) dan \\(\\theta = 30^\\circ\\)",
+                    B: "\\(|z| = 2\\) dan \\(\\theta = 150^\\circ\\)",
+                    C: "\\(|z| = 2\\) dan \\(\\theta = 210^\\circ\\)",
+                    D: "\\(|z| = 4\\) dan \\(\\theta = 210^\\circ\\)",
+                    E: "\\(|z| = 2\\) dan \\(\\theta = 330^\\circ\\)"
+                },
+                correct: "C",
+                explanation: "• \\(|z| = \\sqrt{(-\\sqrt{3})^2 + (-1)^2} = \\sqrt{3 + 1} = \\mathbf{2}\\).<br>• \\(\\tan \\alpha = \\left|\\dfrac{-1}{-\\sqrt{3}}\\right| = \\dfrac{1}{\\sqrt{3}} \\Rightarrow \\alpha = 30^\\circ\\).<br>Karena berada di Kuadran III: \\(\\theta = 180^\\circ + 30^\\circ = \\mathbf{210^\\circ}\\)."
+            },
+
+            // ==================== BAB 2: POLINOMIAL (No. 11 - 20) ====================
+            {
+                no: 11,
+                bab: "Bab 2: Polinomial",
+                subMateri: "Pengertian & Unsur Polinomial",
+                babId: 2,
+                level: "L1 (C2)",
+                indikator: "Disajikan fungsi polinomial, peserta didik dapat mengidentifikasi derajat dan koefisien utamanya.",
+                text: "Derajat dan koefisien utama dari fungsi polinomial \\(P(x) = 8x^3 - 36x^2 + 54x - 27\\) berturut-turut adalah …",
+                options: {
+                    A: "Derajat \\(3\\) dan koefisien utama \\(8\\)",
+                    B: "Derajat \\(3\\) dan koefisien utama \\(-36\\)",
+                    C: "Derajat \\(3\\) dan koefisien utama \\(-27\\)",
+                    D: "Derajat \\(1\\) dan koefisien utama \\(54\\)",
+                    E: "Derajat \\(4\\) dan koefisien utama \\(8\\)"
+                },
+                correct: "A",
+                explanation: "Pangkat tertinggi variabel \\(x\\) adalah <b>3</b> (derajat 3), dan koefisien pada suku pangkat tertinggi \\((8x^3)\\) adalah <b>8</b>."
+            },
+            {
+                no: 12,
+                bab: "Bab 2: Polinomial",
+                subMateri: "Derajat Polinomial",
+                babId: 2,
+                level: "L2 (C3)",
+                indikator: "Disajikan perkalian dua polinomial berpangkat tinggi, peserta didik dapat menentukan derajat polinomial tanpa penjabaran penuh.",
+                text: "Tanpa melakukan penjabaran penuh, derajat dari polinomial \\(P(x) = (x^2 - 1)^{15} \\cdot (x^5 + 3)^{10}\\) adalah …",
+                options: {
+                    A: "\\(25\\)",
+                    B: "\\(50\\)",
+                    C: "\\(80\\)",
+                    D: "\\(300\\)",
+                    E: "\\(150\\)"
+                },
+                correct: "C",
+                explanation: "Ambil suku berpangkat tertinggi masing-masing faktor:<br>\\((x^2)^{15} \\cdot (x^5)^{10} = x^{30} \\cdot x^{50} = x^{30 + 50} = x^{80}\\).<br>Jadi derajat polinomialnya adalah <b>80</b>."
+            },
+            {
+                no: 13,
+                bab: "Bab 2: Polinomial",
+                subMateri: "Grafik Fungsi Polinomial",
+                babId: 2,
+                level: "L1 (C2)",
+                indikator: "Disajikan fungsi polinomial berderajat genap dengan koefisien utama negatif, peserta didik dapat menentukan perilaku ujung grafiknya.",
+                text: "Perilaku ujung (<i>end behavior</i>) grafik fungsi polinomial \\(f(x) = -x^6 - \\dfrac{11}{4}x^5 + x^4 + 5x^3 + 2\\) adalah …",
+                options: {
+                    A: "Mengarah ke kiri atas dan kanan atas (\\(\\nwarrow, \\nearrow\\))",
+                    B: "Mengarah ke kiri bawah dan kanan bawah (\\(\\swarrow, \\searrow\\))",
+                    C: "Mengarah ke kiri bawah dan kanan atas (\\(\\swarrow, \\nearrow\\))",
+                    D: "Mengarah horizontal ke kanan dan kiri",
+                    E: "Mengarah ke kiri atas dan kanan bawah (\\(\\nwarrow, \\searrow\\))"
+                },
+                correct: "B",
+                explanation: "Suku utama adalah \\(-x^6\\):<br>• Derajat <b>genap</b> \\((6)\\) &rarr; kedua ujung grafik mengarah ke arah yang sama.<br>• Koefisien utama <b>negatif</b> \\((-1 < 0)\\) &rarr; kedua ujung grafik mengarah <b>ke kiri bawah dan kanan bawah</b>."
+            },
+            {
+                no: 14,
+                bab: "Bab 2: Polinomial",
+                subMateri: "Operasi Pengurangan",
+                babId: 2,
+                level: "L2 (C3)",
+                indikator: "Disajikan dua fungsi polinomial, peserta didik dapat menentukan hasil pengurangannya dengan tepat.",
+                text: "Hasil pengurangan polinomial \\((x^4 - 3x^2 + 4x - 6) - (5x^3 + 2x^2 - x - 4)\\) adalah …",
+                options: {
+                    A: "\\(x^4 - 5x^3 - 5x^2 + 5x - 2\\)",
+                    B: "\\(x^4 + 5x^3 - x^2 + 3x - 10\\)",
+                    C: "\\(x^4 - 5x^3 - x^2 + 5x - 2\\)",
+                    D: "\\(-4x^4 - 5x^2 + 5x - 2\\)",
+                    E: "\\(x^4 - 5x^3 - 5x^2 + 3x - 10\\)"
+                },
+                correct: "A",
+                explanation: "Kelompokkan suku sejenis:<br>\\(= x^4 - 5x^3 + (-3x^2 - 2x^2) + (4x - (-x)) + (-6 - (-4))\\)<br>\\(= \\mathbf{x^4 - 5x^3 - 5x^2 + 5x - 2}\\)."
+            },
+            {
+                no: 15,
+                bab: "Bab 2: Polinomial",
+                subMateri: "Operasi Perkalian",
+                babId: 2,
+                level: "L2 (C3)",
+                indikator: "Disajikan dua fungsi polinomial, peserta didik dapat menentukan hasil perkaliannya.",
+                text: "Hasil perkalian polinomial \\((4x^2 - x + 3)(x^2 - 1)\\) adalah …",
+                options: {
+                    A: "\\(4x^4 - x^3 - x^2 + x - 3\\)",
+                    B: "\\(4x^4 - x^3 + 7x^2 + x - 3\\)",
+                    C: "\\(4x^4 - x^3 - x^2 - x + 3\\)",
+                    D: "\\(4x^4 - x^3 - 4x^2 + x - 3\\)",
+                    E: "\\(4x^4 + x^3 - x^2 + x - 3\\)"
+                },
+                correct: "A",
+                explanation: "\\((4x^2 - x + 3)(x^2 - 1) = 4x^4 - 4x^2 - x^3 + x + 3x^2 - 3\\)<br>\\(= \\mathbf{4x^4 - x^3 - x^2 + x - 3}\\)."
+            },
+            {
+                no: 16,
+                bab: "Bab 2: Polinomial",
+                subMateri: "Pembagian Bersusun",
+                babId: 2,
+                level: "L2 (C3)",
+                indikator: "Disajikan polinomial berderajat 4 yang dibagi oleh polinomial berderajat 2, peserta didik dapat menentukan sisa pembagiannya.",
+                text: "Jika \\(P(x) = 4x^4 + 17x^3 - 3x + 1\\) dibagi oleh \\((x^2 + 4x - 1)\\) dengan pembagian bersusun, maka sisa pembagian \\(S(x)\\) adalah …",
+                options: {
+                    A: "\\(5\\)",
+                    B: "\\(4x - 1\\)",
+                    C: "\\(2x + 5\\)",
+                    D: "\\(-2x + 1\\)",
+                    E: "\\(2x - 3\\)"
+                },
+                correct: "D",
+                explanation: "Pembagian bersusun:<br>1) \\(4x^4 + 17x^3 + 0x^2 - 3x + 1 - 4x^2(x^2 + 4x - 1) = x^3 + 4x^2 - 3x + 1\\)<br>2) \\(x^3 + 4x^2 - 3x + 1 - x(x^2 + 4x - 1) = \\mathbf{-2x + 1}\\) (derajat sisa < derajat pembagi)."
+            },
+            {
+                no: 17,
+                bab: "Bab 2: Polinomial",
+                subMateri: "Pembagian Metode Horner",
+                babId: 2,
+                level: "L2 (C3)",
+                indikator: "Disajikan polinomial berderajat 3 yang dibagi oleh bentuk linear (x + a), peserta didik dapat menentukan hasil bagi dan sisanya.",
+                text: "Dengan menggunakan metode Horner, hasil bagi \\(H(x)\\) dan sisa \\(S(x)\\) dari pembagian \\((2x^3 + 5x^2 + 6)\\) oleh \\((x + 3)\\) berturut-turut adalah …",
+                options: {
+                    A: "\\(H(x) = 2x^2 - x + 3\\) dan \\(S = -3\\)",
+                    B: "\\(H(x) = 2x^2 - x - 3\\) dan \\(S = 15\\)",
+                    C: "\\(H(x) = 2x^2 - x + 3\\) dan \\(S = 3\\)",
+                    D: "\\(H(x) = 2x^2 + 11x + 33\\) dan \\(S = 105\\)",
+                    E: "\\(H(x) = 2x^2 + x + 3\\) dan \\(S = -3\\)"
+                },
+                correct: "A",
+                explanation: "Koefisien \\(P(x) = 2x^3 + 5x^2 + 0x + 6\\) adalah \\([2, \\; 5, \\; 0, \\; 6]\\) dengan pembuat nol pembagi \\(x = -3\\):<br>• Turunkan \\(2\\)<br>• \\(5 + 2(-3) = -1\\)<br>• \\(0 + (-1)(-3) = 3\\)<br>• \\(6 + 3(-3) = -3\\) (Sisa)<br>Jadi <b>\\(H(x) = 2x^2 - x + 3\\)</b> dan <b>\\(S = -3\\)</b>."
+            },
+            {
+                no: 18,
+                bab: "Bab 2: Polinomial",
+                subMateri: "Teorema Sisa",
+                babId: 2,
+                level: "L2 (C3)",
+                indikator: "Disajikan fungsi polinomial, peserta didik dapat menentukan sisa pembagian jika dibagi oleh (x - k) menggunakan Teorema Sisa.",
+                text: "Sisa pembagian dari fungsi polinomial \\(P(x) = x^3 - 3x^2 + 4x - 5\\) jika dibagi oleh \\((x - 2)\\) adalah …",
+                options: {
+                    A: "\\(-1\\)",
+                    B: "\\(1\\)",
+                    C: "\\(-3\\)",
+                    D: "\\(3\\)",
+                    E: "\\(0\\)"
+                },
+                correct: "A",
+                explanation: "Menurut Teorema Sisa, sisa pembagian oleh \\((x - 2)\\) adalah \\(P(2)\\):<br>\\(P(2) = 2^3 - 3(2)^2 + 4(2) - 5 = 8 - 12 + 8 - 5 = \\mathbf{-1}\\)."
+            },
+            {
+                no: 19,
+                bab: "Bab 2: Polinomial",
+                subMateri: "Faktorisasi Polinomial",
+                babId: 2,
+                level: "L2 (C3)",
+                indikator: "Disajikan polinomial berderajat 3 beserta salah satu faktornya, peserta didik dapat menentukan faktorisasi komplitnya.",
+                text: "Diketahui \\(P(x) = x^3 - 2x^2 - 21x - 18\\). Diketahui \\(P(-1) = 0\\) sehingga \\((x + 1)\\) adalah faktor dari \\(P(x)\\). Faktorisasi komplit dari \\(P(x)\\) adalah …",
+                options: {
+                    A: "\\((x + 1)(x - 3)(x + 6)\\)",
+                    B: "\\((x + 1)(x - 2)(x + 9)\\)",
+                    C: "\\((x + 1)(x - 1)(x + 18)\\)",
+                    D: "\\((x + 1)(x + 3)(x - 6)\\)",
+                    E: "\\((x - 1)(x + 3)(x - 6)\\)"
+                },
+                correct: "D",
+                explanation: "Bagi \\(P(x)\\) dengan \\((x + 1)\\) menggunakan Horner \\((x = -1)\\) pada \\([1, -2, -21, -18]\\):<br>Diperoleh hasil bagi \\(x^2 - 3x - 18 = (x + 3)(x - 6)\\).<br>Jadi faktorisasi komplitnya adalah <b>\\((x + 1)(x + 3)(x - 6)\\)</b>."
+            },
+            {
+                no: 20,
+                bab: "Bab 2: Polinomial",
+                subMateri: "Teorema Faktor",
+                babId: 2,
+                level: "L2 (C3)",
+                indikator: "Disajikan polinomial dengan koefisien konstanta belum diketahui dan salah satu faktornya, peserta didik dapat menentukan nilai konstanta tersebut.",
+                text: "Diketahui \\((x - 2)\\) merupakan salah satu faktor dari polinomial \\(P(x) = x^3 - 3x^2 + 5x + k\\). Nilai konstanta \\(k\\) yang memenuhi adalah …",
+                options: {
+                    A: "\\(-6\\)",
+                    B: "\\(6\\)",
+                    C: "\\(-10\\)",
+                    D: "\\(10\\)",
+                    E: "\\(0\\)"
+                },
+                correct: "A",
+                explanation: "Karena \\((x - 2)\\) faktor dari \\(P(x)\\), maka \\(P(2) = 0\\):<br>\\(2^3 - 3(2)^2 + 5(2) + k = 0 \\Rightarrow 8 - 12 + 10 + k = 0 \\Rightarrow 6 + k = 0 \\Rightarrow k = \\mathbf{-6}\\)."
+            },
+
+            // ==================== BAB 3: MATRIKS (No. 21 - 30) ====================
+            {
+                no: 21,
+                bab: "Bab 3: Matriks",
+                subMateri: "Konsep Matriks",
+                babId: 3,
+                level: "L1 (C1)",
+                indikator: "Disajikan sebuah matriks berordo 3 × 4, peserta didik dapat mengidentifikasi ordo dan nilai elemen pada baris dan kolom tertentu.",
+                text: "Perhatikan matriks \\(M\\) berikut:<br>\\[M = \\begin{pmatrix} 4 & -2 & 7 & 0 \\\\ 1 & 9 & -5 & 3 \\\\ 6 & 8 & -1 & 2 \\end{pmatrix}\\]Ordo dari matriks \\(M\\) dan nilai dari elemen \\(m_{23} + m_{31}\\) berturut-turut adalah …",
+                options: {
+                    A: "\\(3 \\times 4\\) dan \\(1\\)",
+                    B: "\\(3 \\times 4\\) dan \\(14\\)",
+                    C: "\\(4 \\times 3\\) dan \\(1\\)",
+                    D: "\\(4 \\times 3\\) dan \\(14\\)",
+                    E: "\\(3 \\times 4\\) dan \\(-11\\)"
+                },
+                correct: "A",
+                explanation: "• Matriks \\(M\\) memiliki 3 baris dan 4 kolom &rarr; ordo <b>\\(3 \\times 4\\)</b>.<br>• \\(m_{23}\\) (baris 2, kolom 3) \\(= -5\\), dan \\(m_{31}\\) (baris 3, kolom 1) \\(= 6\\).<br>• \\(m_{23} + m_{31} = -5 + 6 = \\mathbf{1}\\)."
+            },
+            {
+                no: 22,
+                bab: "Bab 3: Matriks",
+                subMateri: "Jenis-Jenis Matriks & Transpose",
+                babId: 3,
+                level: "L1 (C2)",
+                indikator: "Disajikan sebuah matriks, peserta didik dapat menentukan bentuk matriks transposenya dan mengidentifikasi jenis matriksnya.",
+                text: "Diketahui matriks \\(P = \\begin{pmatrix} 5 & 0 & 0 \\end{pmatrix}\\). Bentuk transpose dari matriks \\(P\\) (ditulis \\(P^T\\)) dan jenis matriks \\(P^T\\) adalah …",
+                options: {
+                    A: "\\(\\begin{pmatrix} 5 \\\\ 0 \\\\ 0 \\end{pmatrix}\\), matriks baris",
+                    B: "\\(\\begin{pmatrix} 5 \\\\ 0 \\\\ 0 \\end{pmatrix}\\), matriks kolom",
+                    C: "\\(\\begin{pmatrix} 0 & 0 & 5 \\end{pmatrix}\\), matriks nol",
+                    D: "\\(\\begin{pmatrix} 5 & 0 & 0 \\end{pmatrix}\\), matriks persegi",
+                    E: "\\(\\begin{pmatrix} 5 \\\\ 0 \\\\ 0 \\end{pmatrix}\\), matriks identitas"
+                },
+                correct: "B",
+                explanation: "Transpose mengubah baris menjadi kolom: \\(P^T = \\begin{pmatrix} 5 \\\\ 0 \\\\ 0 \\end{pmatrix}\\). Karena hanya terdiri dari satu kolom, matriks ini disebut <b>matriks kolom</b>."
+            },
+            {
+                no: 23,
+                bab: "Bab 3: Matriks",
+                subMateri: "Kesamaan Dua Matriks",
+                babId: 3,
+                level: "L2 (C3)",
+                indikator: "Disajikan persamaan dua buah matriks berordo 2 × 2 yang memuat variabel, peserta didik dapat menentukan nilai operasi dari variabel tersebut.",
+                text: "Diketahui kesamaan dua matriks berikut:<br>\\[\\begin{pmatrix} 2x - 1 & 5 \\\\ 3 & y + 4 \\end{pmatrix} = \\begin{pmatrix} 7 & 5 \\\\ 3 & -2 \\end{pmatrix}\\]Nilai dari \\(x - y\\) adalah …",
+                options: {
+                    A: "\\(-2\\)",
+                    B: "\\(2\\)",
+                    C: "\\(10\\)",
+                    D: "\\(-10\\)",
+                    E: "\\(4\\)"
+                },
+                correct: "C",
+                explanation: "• \\(2x - 1 = 7 \\Rightarrow 2x = 8 \\Rightarrow x = 4\\)<br>• \\(y + 4 = -2 \\Rightarrow y = -6\\)<br>Maka \\(x - y = 4 - (-6) = \\mathbf{10}\\)."
+            },
+            {
+                no: 24,
+                bab: "Bab 3: Matriks",
+                subMateri: "Penjumlahan & Pengurangan Matriks",
+                babId: 3,
+                level: "L2 (C3)",
+                indikator: "Disajikan tiga buah matriks berordo 2 × 2, peserta didik dapat menentukan hasil operasi penjumlahan dan pengurangan ketiganya.",
+                text: "Diketahui matriks \\(A = \\begin{pmatrix} 4 & -1 \\\\ 2 & 5 \\end{pmatrix}\\), \\(B = \\begin{pmatrix} -2 & 3 \\\\ 6 & -4 \\end{pmatrix}\\), dan \\(C = \\begin{pmatrix} 1 & 0 \\\\ -3 & 2 \\end{pmatrix}\\). Hasil dari \\(A + B - C\\) adalah …",
+                options: {
+                    A: "\\(\\begin{pmatrix} 1 & 2 \\\\ 11 & -1 \\end{pmatrix}\\)",
+                    B: "\\(\\begin{pmatrix} 3 & 2 \\\\ 5 & 3 \\end{pmatrix}\\)",
+                    C: "\\(\\begin{pmatrix} 1 & 2 \\\\ 5 & 1 \\end{pmatrix}\\)",
+                    D: "\\(\\begin{pmatrix} 1 & -4 \\\\ 11 & -1 \\end{pmatrix}\\)",
+                    E: "\\(\\begin{pmatrix} 3 & -2 \\\\ 11 & -1 \\end{pmatrix}\\)"
+                },
+                correct: "A",
+                explanation: "\\(A + B - C = \\begin{pmatrix} 4 + (-2) - 1 & -1 + 3 - 0 \\\\ 2 + 6 - (-3) & 5 + (-4) - 2 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 1 & 2 \\\\ 11 & -1 \\end{pmatrix}}\\)."
+            },
+            {
+                no: 25,
+                bab: "Bab 3: Matriks",
+                subMateri: "Perkalian Matriks dengan Skalar",
+                babId: 3,
+                level: "L2 (C3)",
+                indikator: "Disajikan dua buah matriks dan konstanta skalar, peserta didik dapat menentukan hasil operasi kombinasi linear matriks (2K - 3Lᵀ).",
+                text: "Diketahui matriks \\(K = \\begin{pmatrix} 3 & -2 \\\\ 1 & 4 \\end{pmatrix}\\) dan \\(L = \\begin{pmatrix} 2 & 5 \\\\ -1 & 0 \\end{pmatrix}\\). Hasil dari \\(2K - 3L^T\\) adalah …",
+                options: {
+                    A: "\\(\\begin{pmatrix} 0 & -19 \\\\ 5 & 8 \\end{pmatrix}\\)",
+                    B: "\\(\\begin{pmatrix} 0 & -1 \\\\ -13 & 8 \\end{pmatrix}\\)",
+                    C: "\\(\\begin{pmatrix} 12 & 11 \\\\ -1 & 8 \\end{pmatrix}\\)",
+                    D: "\\(\\begin{pmatrix} 0 & -1 \\\\ 5 & 8 \\end{pmatrix}\\)",
+                    E: "\\(\\begin{pmatrix} 0 & -19 \\\\ -13 & 8 \\end{pmatrix}\\)"
+                },
+                correct: "B",
+                explanation: "• \\(2K = \\begin{pmatrix} 6 & -4 \\\\ 2 & 8 \\end{pmatrix}\\) dan \\(L^T = \\begin{pmatrix} 2 & -1 \\\\ 5 & 0 \\end{pmatrix} \\Rightarrow 3L^T = \\begin{pmatrix} 6 & -3 \\\\ 15 & 0 \\end{pmatrix}\\).<br>• \\(2K - 3L^T = \\begin{pmatrix} 6 - 6 & -4 - (-3) \\\\ 2 - 15 & 8 - 0 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 0 & -1 \\\\ -13 & 8 \\end{pmatrix}}\\)."
+            },
+            {
+                no: 26,
+                bab: "Bab 3: Matriks",
+                subMateri: "Perkalian Dua Matriks (2×3 dan 3×2)",
+                babId: 3,
+                level: "L2 (C3)",
+                indikator: "Disajikan matriks A berordo 2 × 3 dan matriks B berordo 3 × 2, peserta didik dapat menentukan hasil perkalian A × B.",
+                text: "Diketahui matriks \\(A = \\begin{pmatrix} 2 & -1 & 3 \\\\ 0 & 4 & -2 \\end{pmatrix}\\) dan matriks \\(B = \\begin{pmatrix} 1 & 2 \\\\ -3 & 0 \\\\ 4 & -1 \\end{pmatrix}\\). Hasil perkalian matriks \\(A \\times B\\) adalah …",
+                options: {
+                    A: "\\(\\begin{pmatrix} 17 & 1 \\\\ -20 & 2 \\end{pmatrix}\\)",
+                    B: "\\(\\begin{pmatrix} 17 & 7 \\\\ -20 & -2 \\end{pmatrix}\\)",
+                    C: "\\(\\begin{pmatrix} 11 & 1 \\\\ -20 & 2 \\end{pmatrix}\\)",
+                    D: "\\(\\begin{pmatrix} 17 & 1 \\\\ -4 & 2 \\end{pmatrix}\\)",
+                    E: "\\(\\begin{pmatrix} 11 & 7 \\\\ -4 & -2 \\end{pmatrix}\\)"
+                },
+                correct: "A",
+                explanation: "• Baris 1 &times; Kolom 1: \\(2(1) + (-1)(-3) + 3(4) = 2 + 3 + 12 = 17\\)<br>• Baris 1 &times; Kolom 2: \\(2(2) + (-1)(0) + 3(-1) = 4 + 0 - 3 = 1\\)<br>• Baris 2 &times; Kolom 1: \\(0(1) + 4(-3) + (-2)(4) = 0 - 12 - 8 = -20\\)<br>• Baris 2 &times; Kolom 2: \\(0(2) + 4(0) + (-2)(-1) = 0 + 0 + 2 = 2\\)."
+            },
+            {
+                no: 27,
+                bab: "Bab 3: Matriks",
+                subMateri: "Perkalian Dua Matriks (3×3)",
+                babId: 3,
+                level: "L2 (C3)",
+                indikator: "Disajikan dua buah matriks persegi berordo 3 × 3, peserta didik dapat menentukan hasil perkalian kedua matriks tersebut.",
+                text: "Diketahui dua matriks persegi berordo \\(3 \\times 3\\):<br>\\[P = \\begin{pmatrix} 1 & 2 & 0 \\\\ -1 & 3 & 1 \\\\ 2 & 0 & -2 \\end{pmatrix} \\quad \\text{dan} \\quad Q = \\begin{pmatrix} 2 & -1 & 1 \\\\ 0 & 1 & 3 \\\\ 1 & 2 & -1 \\end{pmatrix}\\]Hasil perkalian matriks \\(P \\times Q\\) adalah …",
+                options: {
+                    A: "\\(\\begin{pmatrix} 2 & 1 & 7 \\\\ -1 & 6 & 7 \\\\ 2 & -6 & 4 \\end{pmatrix}\\)",
+                    B: "\\(\\begin{pmatrix} 2 & 1 & 7 \\\\ -1 & 2 & 9 \\\\ 2 & -6 & 4 \\end{pmatrix}\\)",
+                    C: "\\(\\begin{pmatrix} 2 & -2 & 0 \\\\ 0 & 3 & 3 \\\\ 2 & 0 & 2 \\end{pmatrix}\\)",
+                    D: "\\(\\begin{pmatrix} 2 & 1 & 7 \\\\ -3 & 6 & 7 \\\\ 6 & -6 & 4 \\end{pmatrix}\\)",
+                    E: "\\(\\begin{pmatrix} 2 & 1 & 5 \\\\ -1 & 6 & 7 \\\\ 2 & -2 & 4 \\end{pmatrix}\\)"
+                },
+                correct: "A",
+                explanation: "• Baris 1: \\([1(2)+2(0)+0(1), \\; 1(-1)+2(1)+0(2), \\; 1(1)+2(3)+0(-1)] = [2, \\; 1, \\; 7]\\)<br>• Baris 2: \\([-1(2)+3(0)+1(1), \\; -1(-1)+3(1)+1(2), \\; -1(1)+3(3)+1(-1)] = [-1, \\; 6, \\; 7]\\)<br>• Baris 3: \\([2(2)+0(0)-2(1), \\; 2(-1)+0(1)-2(2), \\; 2(1)+0(3)-2(-1)] = [2, \\; -6, \\; 4]\\)."
+            },
+            {
+                no: 28,
+                bab: "Bab 3: Matriks",
+                subMateri: "Determinan Matriks (2×2)",
+                babId: 3,
+                level: "L2 (C3)",
+                indikator: "Disajikan sebuah matriks berordo 2 × 2, peserta didik dapat menghitung nilai determinannya.",
+                text: "Nilai determinan dari matriks \\(R = \\begin{pmatrix} -4 & 3 \\\\ -6 & 5 \\end{pmatrix}\\) adalah …",
+                options: {
+                    A: "\\(-38\\)",
+                    B: "\\(-2\\)",
+                    C: "\\(2\\)",
+                    D: "\\(38\\)",
+                    E: "\\(-14\\)"
+                },
+                correct: "B",
+                explanation: "\\(\\det(R) = (-4)(5) - (3)(-6) = -20 - (-18) = -20 + 18 = \\mathbf{-2}\\)."
+            },
+            {
+                no: 29,
+                bab: "Bab 3: Matriks",
+                subMateri: "Determinan Matriks (2×2) - Aplikasi",
+                babId: 3,
+                level: "L3 (C4)",
+                indikator: "Disajikan matriks berordo 2 × 2 dengan elemen memuat variabel x yang bersifat singular (determinan = 0), peserta didik dapat menentukan nilai x.",
+                text: "Diketahui matriks \\(S = \\begin{pmatrix} 2x - 1 & 4 \\\\ x + 1 & 3 \\end{pmatrix}\\). Jika matriks \\(S\\) merupakan matriks singular (determinannya bernilai \\(0\\)), maka nilai \\(x\\) yang memenuhi adalah …",
+                options: {
+                    A: "\\(1\\)",
+                    B: "\\(2\\)",
+                    C: "\\(\\dfrac{7}{2}\\)",
+                    D: "\\(-\\dfrac{1}{2}\\)",
+                    E: "\\(3\\)"
+                },
+                correct: "C",
+                explanation: "Syarat matriks singular adalah \\(\\det(S) = 0\\):<br>\\(3(2x - 1) - 4(x + 1) = 0 \\Rightarrow 6x - 3 - 4x - 4 = 0 \\Rightarrow 2x - 7 = 0 \\Rightarrow x = \\mathbf{\\dfrac{7}{2}}\\)."
+            },
+            {
+                no: 30,
+                bab: "Bab 3: Matriks",
+                subMateri: "Determinan Matriks (3×3)",
+                babId: 3,
+                level: "L2 (C3)",
+                indikator: "Disajikan sebuah matriks berordo 3 × 3, peserta didik dapat menghitung nilai determinannya menggunakan metode Sarrus.",
+                text: "Nilai determinan dari matriks \\(T = \\begin{pmatrix} 2 & -1 & 3 \\\\ 1 & 0 & 4 \\\\ -2 & 2 & 1 \\end{pmatrix}\\) adalah …",
+                options: {
+                    A: "\\(-1\\)",
+                    B: "\\(1\\)",
+                    C: "\\(-19\\)",
+                    D: "\\(15\\)",
+                    E: "\\(-7\\)"
+                },
+                correct: "A",
+                explanation: "Gunakan metode Sarrus:<br>• Diagonal utama: \\((2\\cdot 0\\cdot 1) + (-1\\cdot 4\\cdot -2) + (3\\cdot 1\\cdot 2) = 0 + 8 + 6 = 14\\)<br>• Diagonal sekunder: \\((3\\cdot 0\\cdot -2) + (2\\cdot 4\\cdot 2) + (-1\\cdot 1\\cdot 1) = 0 + 16 - 1 = 15\\)<br>• \\(\\det(T) = 14 - 15 = \\mathbf{-1}\\)."
+            }
+        ];
+
+        /* =====================================================================
+           3. DATA MURID MATEMATIKA TINGKAT LANJUT KELAS XI (11.1, 11.2, 11.3)
+           ===================================================================== */
+        const CLASS_LIST = ["11.1", "11.2", "11.3"];
+
+        const STUDENTS_DATA = {
+            "11.1": [
+                { id: "111_01", name: "Daffano Untung Al Asyraf", nickname: "Daffano" },
+                { id: "111_02", name: "Marvel", nickname: "Marvel" },
+                { id: "111_03", name: "Meara Aurelia Zalfa", nickname: "Meara" },
+                { id: "111_04", name: "Muhammad Arghad Fikri", nickname: "Arghad" },
+                { id: "111_05", name: "Nafil Zaki Faisal", nickname: "Nafil" },
+                { id: "111_06", name: "Salsabilah", nickname: "Salsabilah" },
+                { id: "111_07", name: "Shafira Keyla Janeta", nickname: "Shafira" },
+                { id: "111_08", name: "Syahwa Syahda Syahraeni", nickname: "Syahwa" },
+                { id: "111_09", name: "Zara Jaudah Wafa", nickname: "Zara" },
+                { id: "111_10", name: "Faraz Raissa Neoma Ardahany", nickname: "Faraz" }
+            ],
+            "11.2": [
+                { id: "112_01", name: "Aliya Saputri", nickname: "Aliya" },
+                { id: "112_02", name: "Gusti Naifa Adhya Shafira", nickname: "Naifa" },
+                { id: "112_03", name: "Muhammad Rakha Ali", nickname: "Rakha" },
+                { id: "112_04", name: "Muhammad Reyvan Albukhori", nickname: "Reyvan" },
+                { id: "112_05", name: "Najwan Azhim Mumtazhar", nickname: "Najwan" },
+                { id: "112_06", name: "Safa Faizia", nickname: "Safa" },
+                { id: "112_07", name: "Zulfan Azhar Raihan", nickname: "Zulfan" }
+            ],
+            "11.3": [
+                { id: "113_01", name: "Ahmad Syauqi Abrari", nickname: "Syauqi" },
+                { id: "113_02", name: "Ahmad Yazid Ar-Raqqasyi", nickname: "Yazid" },
+                { id: "113_03", name: "Amelia Revalina Fasha", nickname: "Amelia" },
+                { id: "113_04", name: "Anisa Nayla", nickname: "Nayla" },
+                { id: "113_05", name: "Aufa Bil Ahdi", nickname: "Aufa" },
+                { id: "113_06", name: "Irfan Hafizha", nickname: "Irfan" },
+                { id: "113_07", name: "Liyana Zahira", nickname: "Liyana" },
+                { id: "113_08", name: "Nasya Salsa Balqis Aurora Illahi", nickname: "Nasya" },
+                { id: "113_09", name: "Putri Asma Ramadhani", nickname: "Putri" },
+                { id: "113_10", name: "Rani Alyssa Putri", nickname: "Rani" }
+            ]
+        };
+
+        /* =====================================================================
+           4. VARIABEL STATE APLIKASI
+           ===================================================================== */
+        let selectedClassPortal = '11.1';
+        let detectedStudentCandidate = null;
+        let currentUser = null;
+        let isTeacherInspecting = false;
+        let teacherFilterClass = 'ALL';
+        let activeStudentListTabClass = 'ALL';
+
+        let quizViewMode = 'focus';
+        let currentQuestionIndex = 0;
+
+        let studentQuizData = {};
+        let studentSubmissions = {};
+        let photoEditModes = {};
+        let openHelpBoxes = {};
+        let teacherScores = {};
+        let teacherScoreSaveTimer = null;
+
+        let pendingResetTarget = null;
+
+        let autoRefreshTimer = null;
+        const REFRESH_INTERVAL_SECONDS = 30;
+        let currentCountdown = REFRESH_INTERVAL_SECONDS;
+
+        /* =====================================================================
+           5. INISIALISASI & PERSISTENSI LOKAL
+           ===================================================================== */
+        function loadLocalQuizData() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') studentQuizData = parsed;
+                }
+            } catch (e) { console.warn("localStorage quiz:", e.message); }
+
+            try {
+                const rawPhotos = localStorage.getItem(LOCAL_PHOTOS_KEY);
+                if (rawPhotos) {
+                    const parsedPhotos = JSON.parse(rawPhotos);
+                    if (parsedPhotos && typeof parsedPhotos === 'object') studentSubmissions = parsedPhotos;
+                }
+            } catch (e) { console.warn("localStorage foto:", e.message); }
+
+            try {
+                const rawTScores = localStorage.getItem(LOCAL_TEACHER_SCORES_KEY);
+                if (rawTScores) {
+                    const parsedTS = JSON.parse(rawTScores);
+                    if (parsedTS && typeof parsedTS === 'object') teacherScores = parsedTS;
+                }
+            } catch (e) { console.warn("localStorage teacherScores:", e.message); }
+        }
+
+        function saveLocalQuizData() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(studentQuizData));
+            } catch (e) { console.warn("Gagal simpan quiz lokal:", e.message); }
+        }
+
+        function saveLocalPhotosData() {
+            try {
+                localStorage.setItem(LOCAL_PHOTOS_KEY, JSON.stringify(studentSubmissions));
+            } catch (e) { console.warn("Kapasitas cache foto penuh:", e.message); }
+        }
+
+        function saveLocalTeacherScores() {
+            try {
+                localStorage.setItem(LOCAL_TEACHER_SCORES_KEY, JSON.stringify(teacherScores));
+            } catch (e) { console.warn("Gagal simpan nilai guru lokal:", e.message); }
+        }
+
+        function updateHomeStudentCounts() {
+            const c111 = (STUDENTS_DATA["11.1"] || []).length;
+            const c112 = (STUDENTS_DATA["11.2"] || []).length;
+            const c113 = (STUDENTS_DATA["11.3"] || []).length;
+            const total = c111 + c112 + c113;
+
+            const heroEl = document.getElementById('heroTotalStudents');
+            if (heroEl) heroEl.textContent = `${total} Murid`;
+
+            const el111 = document.getElementById('homeCount111');
+            if (el111) el111.textContent = `${c111} Murid terdaftar`;
+            const el112 = document.getElementById('homeCount112');
+            if (el112) el112.textContent = `${c112} Murid terdaftar`;
+            const el113 = document.getElementById('homeCount113');
+            if (el113) el113.textContent = `${c113} Murid terdaftar`;
+        }
+
+        function calculateStudentStats(studentId) {
+            const record = studentQuizData[studentId] || { answers: {}, helpUsed: {} };
+            const ansMap = record.answers || {};
+            const helpMap = record.helpUsed || {};
+            const photoMap = studentSubmissions[studentId] || {};
+
+            let answered = 0;
+            let correct = 0;
+            let wrong = 0;
+            let photoCount = 0;
+            let helpCount = 0;
+            let babCorrect = { 1: 0, 2: 0, 3: 0 };
+            let babAnswered = { 1: 0, 2: 0, 3: 0 };
+            let babPhotos = { 1: 0, 2: 0, 3: 0 };
+
+            QUIZ_QUESTIONS.forEach(q => {
+                const chosen = ansMap[q.no];
+                if (chosen) {
+                    answered++;
+                    babAnswered[q.babId]++;
+                    if (chosen === q.correct) {
+                        correct++;
+                        babCorrect[q.babId]++;
+                    } else {
+                        wrong++;
+                    }
+                }
+
+                let pList = photoMap[q.no];
+                if (pList && !Array.isArray(pList)) pList = [pList];
+                if (pList && pList.length > 0) {
+                    photoCount++;
+                    babPhotos[q.babId]++;
+                }
+
+                if (helpMap[q.no]) helpCount++;
+            });
+
+            const score = Math.round((correct / QUIZ_QUESTIONS.length) * 100);
+            return { answered, correct, wrong, score, photoCount, helpCount, babCorrect, babAnswered, babPhotos, ansMap, helpMap, photoMap };
+        }
+
+        /* =====================================================================
+           6. NAVIGASI VIEW & TIMER AUTO-SYNC
+           ===================================================================== */
+        function startAutoRefreshTimer(mode) {
+            stopAutoRefreshTimer();
+            currentCountdown = REFRESH_INTERVAL_SECONDS;
+            updateCountdownUI(mode, currentCountdown);
+
+            autoRefreshTimer = setInterval(() => {
+                currentCountdown--;
+                if (currentCountdown <= 0) {
+                    currentCountdown = REFRESH_INTERVAL_SECONDS;
+                    if (mode === 'student') executeStudentRefresh(true);
+                    else if (mode === 'teacher') executeTeacherRefresh(true);
+                }
+                updateCountdownUI(mode, currentCountdown);
+            }, 1000);
+        }
+
+        function stopAutoRefreshTimer() {
+            if (autoRefreshTimer) {
+                clearInterval(autoRefreshTimer);
+                autoRefreshTimer = null;
+            }
+        }
+
         function updateCountdownUI(mode, seconds) {
             const id = mode === 'student' ? 'stTimerCountdown' : 'teacherTimerCountdown';
             const el = document.getElementById(id);
