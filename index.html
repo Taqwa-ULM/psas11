@@ -536,7 +536,7 @@
                 <ul class="list-disc list-inside space-y-0.5 text-amber-900/90 pl-1">
                     <li><b>Wajib menuliskan cara kerja &amp; langkah penyelesaian di buku catatan</b> lalu unggah fotonya pada setiap nomor soal (1–30).</li>
                     <li>Klik salah satu opsi <b>A, B, C, D, atau E</b> dengan teliti (jawaban terkunci otomatis setelah dipilih). Jika salah klik, laporkan ke Guru untuk di-reset.</li>
-                    <li>Kesulitan mengerjakan? Klik tombol <b>Bantuan</b> untuk mempelajari kunci jawaban &amp; cara penyelesaiannya sebelum menyalin ke buku.</li>
+                    <li>Kesulitan mengerjakan? Klik tombol <b>Bantuan (Rumus &amp; Langkah Pengerjaan)</b> untuk melihat rumus dasar serta petunjuk langkah pengerjaannya sebelum menghitung sendiri di buku.</li>
                 </ul>
             </div>
 
@@ -1116,6 +1116,7 @@
                     E: "\\(10 + 7i\\) dan \\(-4 + 3i\\)"
                 },
                 correct: "A",
+                hint: "<b>Rumus Dasar:</b> Jika \\(z_1 = a + bi\\) dan \\(z_2 = c + di\\), maka:<br>• Penjumlahan: \\(z_1 + z_2 = (a + c) + (b + d)i\\)<br>• Pengurangan: \\(z_1 - z_2 = (a - c) + (b - d)i\\)<br><b>Langkah:</b> Kelompokkan bagian real dengan bagian real, dan bagian imajiner dengan bagian imajiner (perhatikan tanda negatif saat mengurangkan).",
                 explanation: "• Penjumlahan: \\(z_1 + z_2 = (3 + 7) + (5 - 2)i = \\mathbf{10 + 3i}\\)<br>• Pengurangan: \\(z_1 - z_2 = (3 - 7) + (5 - (-2))i = \\mathbf{-4 + 7i}\\)."
             },
             {
@@ -1134,6 +1135,7 @@
                     E: "\\(7 - 14i\\)"
                 },
                 correct: "B",
+                hint: "<b>Rumus Dasar:</b> Gunakan perkalian distributif (pelangi):<br>\\((a + bi)(c + di) = ac + adi + bci + bdi^2\\)<br><b>Langkah:</b><br>1. Kalikan setiap suku seperti perkalian aljabar biasa.<br>2. Substitusikan sifat dasar bilangan imajiner <b>\\(i^2 = -1\\)</b> pada suku terakhir.<br>3. Gabungkan suku real dengan real, dan suku \\(i\\) dengan \\(i\\).",
                 explanation: "\\((4 + 3i)(2 - 5i) = 8 - 20i + 6i - 15i^2\\).<br>Ingat bahwa \\(i^2 = -1\\), sehingga \\(8 - 14i - 15(-1) = 8 + 15 - 14i = \\mathbf{23 - 14i}\\)."
             },
             {
@@ -1152,6 +1154,7 @@
                     E: "\\(\\dfrac{13}{5} - \\dfrac{11}{5}i\\)"
                 },
                 correct: "A",
+                hint: "<b>Rumus Dasar:</b> Untuk membagi \\(\\dfrac{z_1}{z_2}\\), kalikan pembilang dan penyebut dengan <b>konjugat penyebut</b> \\(\\overline{z_2}\\):<br>\\(\\dfrac{a + bi}{c - di} \\times \\dfrac{c + di}{c + di}\\)<br><b>Langkah:</b><br>1. Tentukan konjugat dari penyebut \\((2 - i)\\), yaitu \\((2 + i)\\).<br>2. Kalikan pembilang dengan \\((2 + i)\\) dan penyebut dengan \\((2 + i)\\), ingat \\(i^2 = -1\\).<br>3. Pisahkan menjadi bentuk \\(a + bi\\).",
                 explanation: "Kalikan pembilang dan penyebut dengan konjugat penyebut \\((2 + i)\\):<br>\\(\\dfrac{(5 + 3i)(2 + i)}{(2 - i)(2 + i)} = \\dfrac{10 + 5i + 6i + 3i^2}{4 - i^2} = \\dfrac{10 - 3 + 11i}{4 + 1} = \\mathbf{\\dfrac{7}{5} + \\dfrac{11}{5}i}\\)."
             },
             {
@@ -1170,6 +1173,7 @@
                     E: "\\(\\text{Re}(z) = 2, \\; \\text{Im}(z) = -1\\)"
                 },
                 correct: "A",
+                hint: "<b>Konsep Dasar:</b> Jika suatu bilangan kompleks sudah berbentuk baku \\(z = a + bi\\), maka bagian realnya adalah <b>\\(\\text{Re}(z) = a\\)</b> dan bagian imajinernya adalah koefisien \\(i\\), yaitu <b>\\(\\text{Im}(z) = b\\)</b> (tanpa huruf \\(i\\)).<br><b>Langkah:</b> Sederhanakan terlebih dahulu pecahan \\(z\\) dengan mengalikan pembilang dan penyebut dengan sekawan penyebut \\((1 + 2i)\\), lalu bagi setiap suku dengan penyebutnya.",
                 explanation: "\\(z = \\dfrac{(3 + 4i)(1 + 2i)}{(1 - 2i)(1 + 2i)} = \\dfrac{3 + 6i + 4i + 8i^2}{1 + 4} = \\dfrac{-5 + 10i}{5} = -1 + 2i\\).<br>Jadi <b>\\(\\text{Re}(z) = -1\\)</b> dan <b>\\(\\text{Im}(z) = 2\\)</b>."
             },
             {
@@ -1188,6 +1192,7 @@
                     E: "\\(-1 + \\sqrt{3}\\)"
                 },
                 correct: "B",
+                hint: "<b>Rumus Konjugat:</b> Jika \\(z = a + bi\\), maka konjugat (sekawan) dari \\(z\\) adalah:<br>\\(\\overline{z} = a - bi\\)<br><b>Langkah:</b> Biarkan tanda bagian real \\((a)\\) tetap seperti semula, dan ubah tanda pada bagian imajiner \\((bi)\\) menjadi berlawanan.",
                 explanation: "Konjugat dari \\(z = a + bi\\) adalah \\(\\overline{z} = a - bi\\) (ubah tanda pada bagian imajinernya saja).<br>Jadi \\(\\overline{z} = \\mathbf{-1 - \\sqrt{3}i}\\)."
             },
             {
@@ -1206,6 +1211,7 @@
                     E: "\\(7\\)"
                 },
                 correct: "B",
+                hint: "<b>Rumus Modulus:</b> Jika \\(z = a + bi\\), maka modulus \\(|z|\\) dirumuskan sebagai:<br>\\(|z| = \\sqrt{a^2 + b^2}\\)<br><b>Langkah:</b> Identifikasi nilai \\(a\\) dan \\(b\\) dari soal, kuadratkan masing-masing, jumlahkan, lalu tarik akar kuadratnya.",
                 explanation: "\\(|z| = \\sqrt{a^2 + b^2} = \\sqrt{3^2 + (-4)^2} = \\sqrt{9 + 16} = \\sqrt{25} = \\mathbf{5}\\)."
             },
             {
@@ -1224,6 +1230,7 @@
                     E: "\\(25\\)"
                 },
                 correct: "E",
+                hint: "<b>Sifat Konjugat &amp; Modulus:</b> Untuk \\(z = a + bi\\) dan \\(\\overline{z} = a - bi\\), berlaku:<br>\\(z \\cdot \\overline{z} = (a + bi)(a - bi) = a^2 + b^2 = |z|^2\\)<br><b>Langkah:</b> Tentukan \\(\\overline{z}\\), lalu kalikan \\(z \\cdot \\overline{z}\\) atau langsung hitung \\(a^2 + b^2\\) (perhatikan bahwa hasil \\(|z|^2\\) tidak perlu diakar lagi).",
                 explanation: "\\(z \\cdot \\overline{z} = (3 - 4i)(3 + 4i) = 3^2 - (4i)^2 = 9 - 16(-1) = 9 + 16 = \\mathbf{25}\\)."
             },
             {
@@ -1242,6 +1249,7 @@
                     E: "\\(4\\)"
                 },
                 correct: "A",
+                hint: "<b>Langkah Pengerjaan:</b><br>1. Tentukan terlebih dahulu konjugat masing-masing bilangan: \\(\\overline{w}\\) dan \\(\\overline{z}\\).<br>2. Hitung hasil perkalian pertama: \\(z \\cdot \\overline{w}\\) (ingat \\(i^2 = -1\\)).<br>3. Hitung hasil perkalian kedua: \\(\\overline{z} \\cdot w\\).<br>4. Jumlahkan hasil langkah 2 dan langkah 3 (bagian imajinernya akan saling meniadakan).",
                 explanation: "\\(\\overline{w} = 1 + 2i\\) dan \\(\\overline{z} = 2 - 3i\\).<br>• \\(z \\cdot \\overline{w} = (2 + 3i)(1 + 2i) = 2 + 4i + 3i - 6 = -4 + 7i\\)<br>• \\(\\overline{z} \\cdot w = (2 - 3i)(1 - 2i) = 2 - 4i - 3i - 6 = -4 - 7i\\)<br>Jumlahkan keduanya: \\((-4 + 7i) + (-4 - 7i) = \\mathbf{-8}\\)."
             },
             {
@@ -1260,6 +1268,7 @@
                     E: "\\(|z| = 2\\) dan \\(\\theta = 240^\\circ\\)"
                 },
                 correct: "E",
+                hint: "<b>Hati-hati!</b> Yang diketahui di soal adalah <b>\\(\\overline{z}\\)</b>, bukan \\(z\\).<br><b>Langkah Pengerjaan:</b><br>1. Ubah \\(\\overline{z}\\) menjadi bentuk \\(z = a + bi\\) terlebih dahulu.<br>2. Tentukan letak kuadran titik \\((a, b)\\): jika \\(a < 0\\) dan \\(b < 0\\), maka berada di <b>Kuadran III</b>.<br>3. Hitung modulus \\(|z| = \\sqrt{a^2 + b^2}\\).<br>4. Cari sudut lancip \\(\\alpha\\) dari \\(\\tan \\alpha = \\left|\\dfrac{b}{a}\\right|\\), lalu untuk Kuadran III gunakan <b>\\(\\theta = 180^\\circ + \\alpha\\)</b>.",
                 explanation: "Karena \\(\\overline{z} = -1 + \\sqrt{3}i\\), maka \\(z = -1 - \\sqrt{3}i\\) (berada di <b>Kuadran III</b>).<br>• \\(|z| = \\sqrt{(-1)^2 + (-\\sqrt{3})^2} = \\sqrt{1 + 3} = \\mathbf{2}\\).<br>• \\(\\tan \\alpha = \\left|\\dfrac{-\\sqrt{3}}{-1}\\right| = \\sqrt{3} \\Rightarrow \\alpha = 60^\\circ\\).<br>Di Kuadran III: \\(\\theta = 180^\\circ + 60^\\circ = \\mathbf{240^\\circ}\\)."
             },
             {
@@ -1278,6 +1287,7 @@
                     E: "\\(|z| = 2\\) dan \\(\\theta = 330^\\circ\\)"
                 },
                 correct: "C",
+                hint: "<b>Rumus Modulus &amp; Argumen:</b><br>• Modulus: \\(|z| = \\sqrt{a^2 + b^2}\\)<br>• Sudut acuan: \\(\\tan \\alpha = \\left|\\dfrac{b}{a}\\right|\\)<br><b>Langkah:</b><br>1. Hitung \\(|z|\\) dengan memasukkan \\(a = -\\sqrt{3}\\) dan \\(b = -1\\).<br>2. Tentukan sudut lancip \\(\\alpha\\) yang memenuhi nilai \\(\\tan \\alpha\\) (ingat sudut istimewa: \\(\\tan 30^\\circ = \\frac{1}{\\sqrt{3}}\\), \\(\\tan 45^\\circ = 1\\), \\(\\tan 60^\\circ = \\sqrt{3}\\)).<br>3. Karena di <b>Kuadran III</b>, hitung \\(\\theta = 180^\\circ + \\alpha\\).",
                 explanation: "• \\(|z| = \\sqrt{(-\\sqrt{3})^2 + (-1)^2} = \\sqrt{3 + 1} = \\mathbf{2}\\).<br>• \\(\\tan \\alpha = \\left|\\dfrac{-1}{-\\sqrt{3}}\\right| = \\dfrac{1}{\\sqrt{3}} \\Rightarrow \\alpha = 30^\\circ\\).<br>Karena berada di Kuadran III: \\(\\theta = 180^\\circ + 30^\\circ = \\mathbf{210^\\circ}\\)."
             },
 
@@ -1298,6 +1308,7 @@
                     E: "Derajat \\(4\\) dan koefisien utama \\(8\\)"
                 },
                 correct: "A",
+                hint: "<b>Konsep Dasar Polinomial:</b><br>• <b>Derajat polinomial</b> adalah pangkat tertinggi dari variabel \\(x\\) yang ada pada suku banyak tersebut.<br>• <b>Koefisien utama</b> adalah angka pengali (koefisien) yang melekat tepat di depan variabel berpangkat tertinggi tersebut.",
                 explanation: "Pangkat tertinggi variabel \\(x\\) adalah <b>3</b> (derajat 3), dan koefisien pada suku pangkat tertinggi \\((8x^3)\\) adalah <b>8</b>."
             },
             {
@@ -1316,6 +1327,7 @@
                     E: "\\(150\\)"
                 },
                 correct: "C",
+                hint: "<b>Sifat Eksponen &amp; Derajat Perkalian Polinomial:</b><br>• \\((x^m)^n = x^{m \\times n}\\)<br>• \\(x^p \\cdot x^q = x^{p + q}\\)<br><b>Langkah:</b> Cukup ambil suku berpangkat tertinggi dari masing-masing tanda kurung, pangkatkan dengan pangkat luar kurung, lalu jumlahkan pangkat hasilnya.",
                 explanation: "Ambil suku berpangkat tertinggi masing-masing faktor:<br>\\((x^2)^{15} \\cdot (x^5)^{10} = x^{30} \\cdot x^{50} = x^{30 + 50} = x^{80}\\).<br>Jadi derajat polinomialnya adalah <b>80</b>."
             },
             {
@@ -1334,6 +1346,7 @@
                     E: "Mengarah ke kiri atas dan kanan bawah (\\(\\nwarrow, \\searrow\\))"
                 },
                 correct: "B",
+                hint: "<b>Aturan Perilaku Ujung Grafik Polinomial \\(a_n x^n\\):</b><br>1. Jika derajat \\(n\\) <b>genap</b> &amp; \\(a_n > 0\\) &rarr; kiri atas, kanan atas (\\(\\nwarrow, \\nearrow\\)).<br>2. Jika derajat \\(n\\) <b>genap</b> &amp; \\(a_n < 0\\) &rarr; kiri bawah, kanan bawah (\\(\\swarrow, \\searrow\\)).<br>3. Jika derajat \\(n\\) <b>ganjil</b> &amp; \\(a_n > 0\\) &rarr; kiri bawah, kanan atas (\\(\\swarrow, \\nearrow\\)).<br>4. Jika derajat \\(n\\) <b>ganjil</b> &amp; \\(a_n < 0\\) &rarr; kiri atas, kanan bawah (\\(\\nwarrow, \\searrow\\)).<br><b>Langkah:</b> Periksa pangkat tertinggi \\(n\\) dan tanda koefisien utamanya \\(a_n\\).",
                 explanation: "Suku utama adalah \\(-x^6\\):<br>• Derajat <b>genap</b> \\((6)\\) &rarr; kedua ujung grafik mengarah ke arah yang sama.<br>• Koefisien utama <b>negatif</b> \\((-1 < 0)\\) &rarr; kedua ujung grafik mengarah <b>ke kiri bawah dan kanan bawah</b>."
             },
             {
@@ -1352,6 +1365,7 @@
                     E: "\\(x^4 - 5x^3 - 5x^2 + 3x - 10\\)"
                 },
                 correct: "A",
+                hint: "<b>Langkah Pengerjaan:</b><br>1. Kalikan tanda minus \\((-)\\) ke dalam seluruh suku pada tanda kurung kedua sehingga semua tandanya berbalik.<br>2. Kelompokkan suku-suku yang memiliki pangkat variabel \\(x\\) yang sama (mulai dari \\(x^4, x^3, x^2, x,\\) hingga konstanta).<br>3. Jumlahkan/kurangkan koefisien pada suku sejenis.",
                 explanation: "Kelompokkan suku sejenis:<br>\\(= x^4 - 5x^3 + (-3x^2 - 2x^2) + (4x - (-x)) + (-6 - (-4))\\)<br>\\(= \\mathbf{x^4 - 5x^3 - 5x^2 + 5x - 2}\\)."
             },
             {
@@ -1370,6 +1384,7 @@
                     E: "\\(4x^4 + x^3 - x^2 + x - 3\\)"
                 },
                 correct: "A",
+                hint: "<b>Langkah Pengerjaan:</b><br>1. Gunakan sifat distributif: kalikan setiap suku di kurung pertama dengan \\(x^2\\), lalu kalikan setiap suku di kurung pertama dengan \\((-1)\\).<br>2. Ingat aturan pangkat: \\(x^a \\cdot x^b = x^{a+b}\\).<br>3. Urutkan dari pangkat tertinggi ke terendah dan sederhanakan suku-suku sejenis.",
                 explanation: "\\((4x^2 - x + 3)(x^2 - 1) = 4x^4 - 4x^2 - x^3 + x + 3x^2 - 3\\)<br>\\(= \\mathbf{4x^4 - x^3 - x^2 + x - 3}\\)."
             },
             {
@@ -1388,6 +1403,7 @@
                     E: "\\(2x - 3\\)"
                 },
                 correct: "D",
+                hint: "<b>Langkah Pembagian Bersusun (Porogapit Polinomial):</b><br>1. Lengkapi suku yang hilang pada \\(P(x)\\) menjadi \\(4x^4 + 17x^3 + 0x^2 - 3x + 1\\).<br>2. Bagi suku terdepan \\((4x^4)\\) dengan \\(x^2\\) untuk mendapat hasil bagi pertama, kalikan ke pembagi, lalu kurangkan.<br>3. Ulangi proses pembagian hingga derajat sisa lebih kecil dari derajat pembagi (berderajat 1 atau konstanta).",
                 explanation: "Pembagian bersusun:<br>1) \\(4x^4 + 17x^3 + 0x^2 - 3x + 1 - 4x^2(x^2 + 4x - 1) = x^3 + 4x^2 - 3x + 1\\)<br>2) \\(x^3 + 4x^2 - 3x + 1 - x(x^2 + 4x - 1) = \\mathbf{-2x + 1}\\) (derajat sisa < derajat pembagi)."
             },
             {
@@ -1406,6 +1422,7 @@
                     E: "\\(H(x) = 2x^2 + x + 3\\) dan \\(S = -3\\)"
                 },
                 correct: "A",
+                hint: "<b>Langkah Metode Horner:</b><br>1. Cari pembuat nol pembagi: \\(x + 3 = 0 \\Rightarrow x = -3\\).<br>2. Tuliskan semua koefisien berurutan dari \\(x^3\\) ke konstanta (sisipkan <b>0</b> untuk suku \\(x^1\\) yang tidak ada): \\([2, \\; 5, \\; 0, \\; 6]\\).<br>3. Turunkan koefisien pertama, kalikan dengan \\(-3\\), letakkan di kolom berikutnya lalu jumlahkan. Ulangi sampai kolom terakhir.<br>4. Angka paling kanan adalah <b>Sisa (S)</b>, sedangkan tiga angka di kirinya adalah koefisien <b>\\(H(x)\\)</b> berderajat 2.",
                 explanation: "Koefisien \\(P(x) = 2x^3 + 5x^2 + 0x + 6\\) adalah \\([2, \\; 5, \\; 0, \\; 6]\\) dengan pembuat nol pembagi \\(x = -3\\):<br>• Turunkan \\(2\\)<br>• \\(5 + 2(-3) = -1\\)<br>• \\(0 + (-1)(-3) = 3\\)<br>• \\(6 + 3(-3) = -3\\) (Sisa)<br>Jadi <b>\\(H(x) = 2x^2 - x + 3\\)</b> dan <b>\\(S = -3\\)</b>."
             },
             {
@@ -1424,6 +1441,7 @@
                     E: "\\(0\\)"
                 },
                 correct: "A",
+                hint: "<b>Teorema Sisa:</b> Jika polinomial \\(P(x)\\) dibagi oleh \\((x - k)\\), maka sisa pembagiannya adalah <b>\\(S = P(k)\\)</b>.<br><b>Langkah:</b><br>1. Tentukan nilai \\(k\\) dari pembagi \\(x - 2 = 0 \\Rightarrow x = 2\\).<br>2. Substitusikan nilai \\(x = 2\\) ke dalam rumus \\(P(x)\\) dan hitung hasilnya.",
                 explanation: "Menurut Teorema Sisa, sisa pembagian oleh \\((x - 2)\\) adalah \\(P(2)\\):<br>\\(P(2) = 2^3 - 3(2)^2 + 4(2) - 5 = 8 - 12 + 8 - 5 = \\mathbf{-1}\\)."
             },
             {
@@ -1442,6 +1460,7 @@
                     E: "\\((x - 1)(x + 3)(x - 6)\\)"
                 },
                 correct: "D",
+                hint: "<b>Langkah Pengerjaan:</b><br>1. Bagi polinomial \\(P(x)\\) dengan faktor yang diketahui \\((x + 1)\\) menggunakan metode Horner dengan pengali \\(x = -1\\) pada koefisien \\([1, -2, -21, -18]\\).<br>2. Hasil baginya akan berbentuk persamaan kuadrat \\(ax^2 + bx + c\\).<br>3. Faktorkan hasil bagi kuadrat tersebut menjadi dua faktor linear, lalu gabungkan dengan \\((x + 1)\\).",
                 explanation: "Bagi \\(P(x)\\) dengan \\((x + 1)\\) menggunakan Horner \\((x = -1)\\) pada \\([1, -2, -21, -18]\\):<br>Diperoleh hasil bagi \\(x^2 - 3x - 18 = (x + 3)(x - 6)\\).<br>Jadi faktorisasi komplitnya adalah <b>\\((x + 1)(x + 3)(x - 6)\\)</b>."
             },
             {
@@ -1460,6 +1479,7 @@
                     E: "\\(0\\)"
                 },
                 correct: "A",
+                hint: "<b>Teorema Faktor:</b> Jika \\((x - a)\\) merupakan faktor dari \\(P(x)\\), maka sisa pembagiannya nol sehingga berlaku <b>\\(P(a) = 0\\)</b>.<br><b>Langkah:</b><br>1. Substitusikan \\(x = 2\\) ke dalam persamaan \\(P(x)\\).<br>2. Buat persamaan \\(P(2) = 0\\), lalu selesaikan secara aljabar untuk memperoleh nilai \\(k\\).",
                 explanation: "Karena \\((x - 2)\\) faktor dari \\(P(x)\\), maka \\(P(2) = 0\\):<br>\\(2^3 - 3(2)^2 + 5(2) + k = 0 \\Rightarrow 8 - 12 + 10 + k = 0 \\Rightarrow 6 + k = 0 \\Rightarrow k = \\mathbf{-6}\\)."
             },
 
@@ -1480,6 +1500,7 @@
                     E: "\\(3 \\times 4\\) dan \\(-11\\)"
                 },
                 correct: "A",
+                hint: "<b>Konsep Ordo &amp; Elemen Matriks:</b><br>• <b>Ordo matriks</b> \\(= \\text{banyak baris (mendatar)} \\times \\text{banyak kolom (menurun)}\\).<br>• Notasi <b>\\(m_{ij}\\)</b> menyatakan elemen yang terletak pada <b>baris ke-\\(i\\)</b> dan <b>kolom ke-\\(j\\)</b>.<br><b>Langkah:</b> Cari angka pada baris ke-2 kolom ke-3 \\((m_{23})\\) dan baris ke-3 kolom ke-1 \\((m_{31})\\), lalu jumlahkan.",
                 explanation: "• Matriks \\(M\\) memiliki 3 baris dan 4 kolom &rarr; ordo <b>\\(3 \\times 4\\)</b>.<br>• \\(m_{23}\\) (baris 2, kolom 3) \\(= -5\\), dan \\(m_{31}\\) (baris 3, kolom 1) \\(= 6\\).<br>• \\(m_{23} + m_{31} = -5 + 6 = \\mathbf{1}\\)."
             },
             {
@@ -1498,6 +1519,7 @@
                     E: "\\(\\begin{pmatrix} 5 \\\\ 0 \\\\ 0 \\end{pmatrix}\\), matriks identitas"
                 },
                 correct: "B",
+                hint: "<b>Konsep Transpose &amp; Jenis Matriks:</b><br>• <b>Transpose matriks \\((P^T)\\)</b> diperoleh dengan menukar posisi baris menjadi kolom.<br>• Matriks yang hanya memiliki satu baris disebut <i>matriks baris</i>, sedangkan matriks yang hanya memiliki satu kolom disebut <i>matriks kolom</i>.",
                 explanation: "Transpose mengubah baris menjadi kolom: \\(P^T = \\begin{pmatrix} 5 \\\\ 0 \\\\ 0 \\end{pmatrix}\\). Karena hanya terdiri dari satu kolom, matriks ini disebut <b>matriks kolom</b>."
             },
             {
@@ -1516,6 +1538,7 @@
                     E: "\\(4\\)"
                 },
                 correct: "C",
+                hint: "<b>Syarat Kesamaan Dua Matriks:</b> Elemen-elemen yang seletak (posisi baris &amp; kolom sama) bernilai sama.<br><b>Langkah:</b><br>1. Samakan elemen baris 1 kolom 1 untuk mencari nilai \\(x\\).<br>2. Samakan elemen baris 2 kolom 2 untuk mencari nilai \\(y\\).<br>3. Hitung nilai \\(x - y\\) (hati-hati dengan tanda minus).",
                 explanation: "• \\(2x - 1 = 7 \\Rightarrow 2x = 8 \\Rightarrow x = 4\\)<br>• \\(y + 4 = -2 \\Rightarrow y = -6\\)<br>Maka \\(x - y = 4 - (-6) = \\mathbf{10}\\)."
             },
             {
@@ -1534,6 +1557,7 @@
                     E: "\\(\\begin{pmatrix} 3 & -2 \\\\ 11 & -1 \\end{pmatrix}\\)"
                 },
                 correct: "A",
+                hint: "<b>Aturan Penjumlahan &amp; Pengurangan Matriks:</b> Operasikan elemen-elemen yang berada pada posisi yang sama (seletak):<br>\\((A + B - C)_{ij} = a_{ij} + b_{ij} - c_{ij}\\)<br><b>Langkah:</b> Hitung satu per satu untuk 4 posisi elemennya (kiri atas, kanan atas, kiri bawah, kanan bawah).",
                 explanation: "\\(A + B - C = \\begin{pmatrix} 4 + (-2) - 1 & -1 + 3 - 0 \\\\ 2 + 6 - (-3) & 5 + (-4) - 2 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 1 & 2 \\\\ 11 & -1 \\end{pmatrix}}\\)."
             },
             {
@@ -1552,6 +1576,7 @@
                     E: "\\(\\begin{pmatrix} 0 & -19 \\\\ -13 & 8 \\end{pmatrix}\\)"
                 },
                 correct: "B",
+                hint: "<b>Langkah Pengerjaan:</b><br>1. Cari matriks \\(2K\\) dengan mengalikan semua elemen matriks \\(K\\) dengan angka \\(2\\).<br>2. Ubah matriks \\(L\\) menjadi transposenya \\((L^T)\\) dengan menukar baris menjadi kolom, lalu kalikan semua elemennya dengan \\(3\\).<br>3. Kurangkan elemen-elemen yang seletak pada matriks \\(2K - 3L^T\\).",
                 explanation: "• \\(2K = \\begin{pmatrix} 6 & -4 \\\\ 2 & 8 \\end{pmatrix}\\) dan \\(L^T = \\begin{pmatrix} 2 & -1 \\\\ 5 & 0 \\end{pmatrix} \\Rightarrow 3L^T = \\begin{pmatrix} 6 & -3 \\\\ 15 & 0 \\end{pmatrix}\\).<br>• \\(2K - 3L^T = \\begin{pmatrix} 6 - 6 & -4 - (-3) \\\\ 2 - 15 & 8 - 0 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 0 & -1 \\\\ -13 & 8 \\end{pmatrix}}\\)."
             },
             {
@@ -1570,6 +1595,7 @@
                     E: "\\(\\begin{pmatrix} 11 & 7 \\\\ -4 & -2 \\end{pmatrix}\\)"
                 },
                 correct: "A",
+                hint: "<b>Aturan Perkalian Matriks (Baris &times; Kolom):</b><br>Matriks \\(A_{2\\times 3} \\times B_{3\\times 2}\\) menghasilkan matriks berordo \\(2 \\times 2\\):<br>• <b>Elemen (1,1):</b> (Baris 1 \\(A\\)) &middot; (Kolom 1 \\(B\\))<br>• <b>Elemen (1,2):</b> (Baris 1 \\(A\\)) &middot; (Kolom 2 \\(B\\))<br>• <b>Elemen (2,1):</b> (Baris 2 \\(A\\)) &middot; (Kolom 1 \\(B\\))<br>• <b>Elemen (2,2):</b> (Baris 2 \\(A\\)) &middot; (Kolom 2 \\(B\\))<br>Kalikan elemen yang berpasangan lalu jumlahkan hasilnya.",
                 explanation: "• Baris 1 &times; Kolom 1: \\(2(1) + (-1)(-3) + 3(4) = 2 + 3 + 12 = 17\\)<br>• Baris 1 &times; Kolom 2: \\(2(2) + (-1)(0) + 3(-1) = 4 + 0 - 3 = 1\\)<br>• Baris 2 &times; Kolom 1: \\(0(1) + 4(-3) + (-2)(4) = 0 - 12 - 8 = -20\\)<br>• Baris 2 &times; Kolom 2: \\(0(2) + 4(0) + (-2)(-1) = 0 + 0 + 2 = 2\\)."
             },
             {
@@ -1588,6 +1614,7 @@
                     E: "\\(\\begin{pmatrix} 2 & 1 & 5 \\\\ -1 & 6 & 7 \\\\ 2 & -2 & 4 \\end{pmatrix}\\)"
                 },
                 correct: "A",
+                hint: "<b>Langkah Perkalian Matriks \\(3 \\times 3\\) (Baris &times; Kolom):</b><br>Untuk mendapatkan elemen pada <b>baris ke-\\(i\\) kolom ke-\\(j\\)</b>:<br>\\(c_{ij} = p_{i1}q_{1j} + p_{i2}q_{2j} + p_{i3}q_{3j}\\)<br><b>Tips:</b> Hitung elemen-elemen pada Baris 1 terlebih dahulu (kalikan Baris 1 matriks \\(P\\) dengan Kolom 1, Kolom 2, lalu Kolom 3 matriks \\(Q\\)), kemudian lanjutkan ke Baris 2 dan Baris 3.",
                 explanation: "• Baris 1: \\([1(2)+2(0)+0(1), \\; 1(-1)+2(1)+0(2), \\; 1(1)+2(3)+0(-1)] = [2, \\; 1, \\; 7]\\)<br>• Baris 2: \\([-1(2)+3(0)+1(1), \\; -1(-1)+3(1)+1(2), \\; -1(1)+3(3)+1(-1)] = [-1, \\; 6, \\; 7]\\)<br>• Baris 3: \\([2(2)+0(0)-2(1), \\; 2(-1)+0(1)-2(2), \\; 2(1)+0(3)-2(-1)] = [2, \\; -6, \\; 4]\\)."
             },
             {
@@ -1606,6 +1633,7 @@
                     E: "\\(-14\\)"
                 },
                 correct: "B",
+                hint: "<b>Rumus Determinan Matriks \\(2 \\times 2\\):</b><br>Jika \\(R = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}\\), maka:<br>\\(\\det(R) = a \\cdot d - b \\cdot c\\)<br><b>Langkah:</b> Kalikan diagonal utama \\((a \\cdot d)\\), lalu kurangi dengan hasil kali diagonal sekunder \\((b \\cdot c)\\).",
                 explanation: "\\(\\det(R) = (-4)(5) - (3)(-6) = -20 - (-18) = -20 + 18 = \\mathbf{-2}\\)."
             },
             {
@@ -1624,6 +1652,7 @@
                     E: "\\(3\\)"
                 },
                 correct: "C",
+                hint: "<b>Konsep Matriks Singular:</b> Matriks singular adalah matriks yang determinannya sama dengan nol <b>\\((\\det(S) = 0)\\)</b>.<br><b>Langkah:</b><br>1. Gunakan rumus determinan \\(a \\cdot d - b \\cdot c = 0\\).<br>2. Jabarkan perkalian aljabarnya (gunakan tanda kurung pada \\((2x - 1)\\) dan \\((x + 1)\\) agar tanda minus tidak keliru).<br>3. Selesaikan persamaan linear tersebut untuk mendapatkan nilai \\(x\\).",
                 explanation: "Syarat matriks singular adalah \\(\\det(S) = 0\\):<br>\\(3(2x - 1) - 4(x + 1) = 0 \\Rightarrow 6x - 3 - 4x - 4 = 0 \\Rightarrow 2x - 7 = 0 \\Rightarrow x = \\mathbf{\\dfrac{7}{2}}\\)."
             },
             {
@@ -1642,6 +1671,7 @@
                     E: "\\(-7\\)"
                 },
                 correct: "A",
+                hint: "<b>Metode Sarrus untuk Determinan Matriks \\(3 \\times 3\\):</b><br>1. Salin ulang kolom ke-1 dan kolom ke-2 di sebelah kanan matriks.<br>2. Hitung jumlah perkalian 3 diagonal menurun ke kanan bawah \\((D_1)\\).<br>3. Hitung jumlah perkalian 3 diagonal menanjak ke kanan atas \\((D_2)\\).<br>4. Hitung determinan dengan rumus: <b>\\(\\det(T) = D_1 - D_2\\)</b>.",
                 explanation: "Gunakan metode Sarrus:<br>• Diagonal utama: \\((2\\cdot 0\\cdot 1) + (-1\\cdot 4\\cdot -2) + (3\\cdot 1\\cdot 2) = 0 + 8 + 6 = 14\\)<br>• Diagonal sekunder: \\((3\\cdot 0\\cdot -2) + (2\\cdot 4\\cdot 2) + (-1\\cdot 1\\cdot 1) = 0 + 16 - 1 = 15\\)<br>• \\(\\det(T) = 14 - 15 = \\mathbf{-1}\\)."
             }
         ];
@@ -2321,36 +2351,36 @@
             });
 
             // Tombol & Kotak Bantuan
+            // Tombol & Kotak Bantuan (Hanya Rumus & Langkah Pengerjaan, Tanpa Kunci Jawaban)
             let helpSectionHtml = '';
             if (!isAnswered) {
                 helpSectionHtml = `
                     <div class="pt-1 space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <button type="button" onclick="toggleQuestionHelp(${q.no})" class="px-3.5 py-2 rounded-full text-xs font-extrabold transition flex items-center gap-2 border ${helpOpened ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300'}">
-                                <i class="fa-solid fa-life-ring"></i>
-                                <span>${helpOpened ? 'Sembunyikan Bantuan & Kunci Jawaban' : 'Kesulitan? Klik Bantuan (Kunci Jawaban & Cara Kerja)'}</span>
+                                <i class="fa-solid fa-compass"></i>
+                                <span>${helpOpened ? 'Sembunyikan Rumus & Langkah Pengerjaan' : 'Kesulitan? Klik Bantuan (Rumus & Langkah Pengerjaan)'}</span>
                             </button>
-                            ${everUsedHelp ? '<span class="text-[10px] font-bold text-amber-600"><i class="fa-solid fa-eye mr-1"></i>Bantuan telah dibuka</span>' : ''}
+                            ${everUsedHelp ? '<span class="text-[10px] font-bold text-amber-600"><i class="fa-solid fa-eye mr-1"></i>Petunjuk telah dibuka</span>' : ''}
                         </div>
 
                         ${helpOpened ? `
                             <div class="animate-reveal p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-2.5 shadow-xs">
-                                <div class="flex items-start gap-2.5">
-                                    <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-key"></i>
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0">
+                                        <i class="fa-solid fa-square-root-variable"></i>
                                     </div>
                                     <div>
                                         <h4 class="text-xs font-black text-amber-900 uppercase tracking-wide">
-                                            Bantuan Belajar &amp; Kunci Jawaban — Soal No. ${q.no}
+                                            Petunjuk Rumus &amp; Langkah Pengerjaan — Soal No. ${q.no}
                                         </h4>
-                                        <p class="text-xs font-extrabold text-emerald-700 mt-0.5">
-                                            Kunci Jawaban: Pilihan ${q.correct} (${q.options[q.correct]})
+                                        <p class="text-[11px] font-semibold text-amber-800">
+                                            Gunakan panduan rumus berikut untuk menghitung sendiri di buku catatanmu!
                                         </p>
                                     </div>
                                 </div>
                                 <div class="bg-white p-3.5 rounded-xl border border-amber-200 text-xs sm:text-sm text-slate-700 leading-relaxed math-fit">
-                                    <span class="font-extrabold text-slate-900 block mb-1"><i class="fa-solid fa-chalkboard-user text-[#2bb39b] mr-1.5"></i>Langkah Penyelesaian (Pahami lalu tulis kembali di bukumu):</span>
-                                    ${q.explanation}
+                                    ${q.hint}
                                 </div>
                             </div>
                         ` : ''}
